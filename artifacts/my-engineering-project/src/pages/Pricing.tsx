@@ -14,7 +14,7 @@ const plans = [
     id: "basic",
     live: true,
     name: "selectNsolve Basic™",
-    tagline: "Free forever",
+    tagline: "Solver free forever",
     icon: BookOpen,
     color: "border-primary",
     headerColor: "bg-primary text-primary-foreground",
@@ -32,7 +32,32 @@ const plans = [
       { label: "Standard math operators (+, −, ×, ÷, ^, √)", included: true },
       { label: "Unicode variable names & units", included: true },
       { label: "Google Sheets™ native integration", included: true },
+      { label: "Special Characters sidebar", included: true },
       { label: "Community support", included: true },
+    ],
+  },
+  {
+    id: "basic-plus",
+    live: true,
+    name: "selectNsolve Basic Plus™",
+    tagline: "Bring math in from anywhere",
+    icon: ArrowRight,
+    color: "border-primary",
+    headerColor: "bg-primary text-primary-foreground",
+    badgeText: "New",
+    badgeColor: "bg-green-500 text-white",
+    price: "$1.99/mo",
+    priceSub: "Cancel anytime",
+    cta: "Get Basic Plus",
+    ctaVariant: "default" as const,
+    ctaHref: "/subscribe?plan=basic-plus",
+    external: false,
+    features: [
+      { label: "Everything in Basic", included: true },
+      { label: "Import Math from web pages and saved pages", included: true },
+      { label: "Word problem → math: givens become Solver lines", included: true },
+      { label: "Read screenshots with your own Gemini API key", included: true },
+      { label: "Email support", included: true },
     ],
   },
   {
@@ -89,7 +114,11 @@ const plans = [
 const faqs = [
   {
     q: "Is selectNsolve Basic™ really free forever?",
-    a: "Yes. Basic will always be free. It is the foundation of our mission to make equation solving accessible to every student and educator.",
+    a: "Yes. Solver and Special Characters in Basic will always be free. They are the foundation of our mission to make equation solving accessible to every student and educator. The import tools (Import Math and Word problem → math) are part of Basic Plus.",
+  },
+  {
+    q: "What does Basic Plus add?",
+    a: "Basic Plus brings math into your sheet for you: it reads equations from web pages and saved pages, turns word problems into Solver lines, and reads screenshots using your own Gemini API key. It costs $1.99 a month and you can cancel anytime. Subscribe with the same Google account you use in Sheets™.",
   },
   {
     q: "When will Pro and Classroom be available?",
@@ -119,12 +148,12 @@ export default function Pricing() {
             Start Free. Grow With Us.
           </h1>
           <p className="text-xl text-muted-foreground">
-            selectNsolve Basic™ is available now at no cost. Pro and Classroom tiers are in development — register your interest and we'll notify you at launch.
+            selectNsolve Basic™ Solver is free. Basic Plus adds the import tools for $1.99 a month. Pro and Classroom tiers are in development — register your interest and we'll notify you at launch.
           </p>
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid lg:grid-cols-3 gap-8 items-stretch">
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8 items-stretch">
           {plans.map((plan) => {
             const Icon = plan.icon;
             return (
