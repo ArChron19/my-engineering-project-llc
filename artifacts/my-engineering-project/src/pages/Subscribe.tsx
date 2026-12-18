@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { PageWrapper } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GoogleSignIn, type GoogleUser } from "@/components/GoogleSignIn";
 import { CheckCircle2, Loader2, ExternalLink, CreditCard, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -52,11 +52,10 @@ export default function Subscribe() {
 
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedPriceId, setSelectedPriceId] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
+  const [user, setUser] = useState<GoogleUser | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
-  const [manageEmail, setManageEmail] = useState("");
   const [portalLoading, setPortalLoading] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
 
@@ -89,7 +88,7 @@ export default function Subscribe() {
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedPriceId || !email) return;
+    if (!selectedPriceId || !user) return;
     setCheckoutLoading(true);
     setCheckoutError(null);
     try {
@@ -97,15 +96,18 @@ export default function Subscribe() {
       const base = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
       const resp = await fetch(`${base}/api/stripe/checkout`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.idToken}`,
+        },
         body: JSON.stringify({
           priceId: selectedPriceId,
-          email,
           successUrl: `${origin}${base}/subscribe?success=1`,
           cancelUrl: `${origin}${base}/subscribe?cancelled=1`,
         }),
       });
       const data = await resp.json() as { url?: string; error?: string };
+      if (resp.status === 401) setUser(null);
       if (!resp.ok || data.error) throw new Error(data.error ?? "Checkout failed");
       window.location.href = data.url!;
     } catch (err: unknown) {
@@ -117,7 +119,7 @@ export default function Subscribe() {
 
   async function handlePortal(e: React.FormEvent) {
     e.preventDefault();
-    if (!manageEmail) return;
+    if (!user) return;
     setPortalLoading(true);
     setPortalError(null);
     try {
@@ -125,13 +127,16 @@ export default function Subscribe() {
       const base = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
       const resp = await fetch(`${base}/api/stripe/portal`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.idToken}`,
+        },
         body: JSON.stringify({
-          email: manageEmail,
           returnUrl: `${origin}${base}/subscribe`,
         }),
       });
       const data = await resp.json() as { url?: string; error?: string };
+      if (resp.status === 401) setUser(null);
       if (!resp.ok || data.error) throw new Error(data.error ?? "Portal error");
       window.location.href = data.url!;
     } catch (err: unknown) {
@@ -171,8 +176,8 @@ export default function Subscribe() {
             Subscribe to selectNsolve™
           </h1>
           <p className="text-xl text-muted-foreground">
-            Choose a plan and enter your email to get started. Powered by Stripe — no
-            account required.
+            Sign in with Google, then choose a plan. Use the Google account you use
+            with selectNsolve in Google Sheets. Payments are handled by Stripe.
           </p>
           {isCancelled && (
             <p className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 inline-block">
@@ -180,6 +185,11 @@ export default function Subscribe() {
             </p>
           )}
         </div>
+
+        {/* Google sign-in */}
+        <section className="flex justify-center">
+          <GoogleSignIn user={user} onChange={setUser} />
+        </section>
 
         {/* Product selection + checkout */}
         <section className="space-y-6">
@@ -275,30 +285,16 @@ export default function Subscribe() {
             </div>
           )}
 
-          {/* Email + checkout */}
+          {/* Checkout */}
           {products.length > 0 && (
             <form onSubmit={handleCheckout} className="space-y-4">
-              <div className="space-y-1">
-                <label htmlFor="checkout-email" className="text-sm font-medium">
-                  Your email address
-                </label>
-                <Input
-                  id="checkout-email"
-                  type="email"
-                  required
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="max-w-sm"
-                />
-              </div>
               {checkoutError && (
                 <p className="text-destructive text-sm">{checkoutError}</p>
               )}
               <Button
                 type="submit"
                 size="lg"
-                disabled={checkoutLoading || !selectedPriceId}
+                disabled={checkoutLoading || !selectedPriceId || !user}
                 className="bg-primary text-white gap-2"
               >
                 {checkoutLoading ? (
@@ -309,6 +305,9 @@ export default function Subscribe() {
                 {checkoutLoading ? "Redirecting…" : "Subscribe now"}
                 <ExternalLink size={14} className="opacity-60" />
               </Button>
+              {!user && (
+                <p className="text-sm text-muted-foreground">Sign in with Google above to subscribe.</p>
+              )}
               <p className="text-xs text-muted-foreground">
                 You'll be redirected to Stripe's secure checkout page. Cancel
                 anytime from the customer portal.
@@ -327,24 +326,11 @@ export default function Subscribe() {
             <h2 className="text-2xl font-bold font-display">Manage your subscription</h2>
           </div>
           <p className="text-muted-foreground">
-            Already subscribed? Enter the email you used at checkout to open the
-            Stripe customer portal — update payment methods, view invoices, or cancel.
+            Already subscribed? Sign in with the Google account you subscribed with to
+            open the Stripe customer portal. You can update payment methods, view
+            invoices, or cancel there.
           </p>
           <form onSubmit={handlePortal} className="space-y-4">
-            <div className="space-y-1">
-              <label htmlFor="portal-email" className="text-sm font-medium">
-                Subscription email address
-              </label>
-              <Input
-                id="portal-email"
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={manageEmail}
-                onChange={(e) => setManageEmail(e.target.value)}
-                className="max-w-sm"
-              />
-            </div>
             {portalError && (
               <p className="text-destructive text-sm">{portalError}</p>
             )}
@@ -352,7 +338,7 @@ export default function Subscribe() {
               type="submit"
               variant="outline"
               size="lg"
-              disabled={portalLoading}
+              disabled={portalLoading || !user}
               className="gap-2"
             >
               {portalLoading ? (

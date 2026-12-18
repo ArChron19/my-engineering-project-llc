@@ -52,7 +52,7 @@ export class Storage {
 
   async getCustomerByEmail(email: string) {
     const result = await db.execute(
-      sql`SELECT * FROM stripe.customers WHERE email = ${email} AND deleted IS NOT TRUE LIMIT 1`,
+      sql`SELECT * FROM stripe.customers WHERE lower(email) = lower(${email}) AND deleted IS NOT TRUE LIMIT 1`,
     );
     return result.rows[0] ?? null;
   }
@@ -62,6 +62,18 @@ export class Storage {
       sql`SELECT * FROM stripe.subscriptions WHERE customer = ${customerId} AND status IN ('active','trialing','past_due') LIMIT 1`,
     );
     return result.rows[0] ?? null;
+  }
+
+  // Reads the tier from the Stripe product metadata (tier: basic_plus | pro | classroom).
+  async getTierForSubscription(subscriptionId: string): Promise<string | null> {
+    const result = await db.execute(sql`
+      SELECT pr.metadata->>'tier' AS tier
+      FROM stripe.subscription_items si
+      JOIN stripe.prices p ON p.id = si.price
+      JOIN stripe.products pr ON pr.id = p.product
+      WHERE si.subscription = ${subscriptionId}
+      LIMIT 1`);
+    return (result.rows[0]?.tier as string | undefined) ?? null;
   }
 
   async getUserByEmail(email: string) {
