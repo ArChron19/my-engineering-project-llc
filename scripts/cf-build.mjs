@@ -20,4 +20,8 @@ await build({
   entryPoints: [path.join(root, "cloudflare/aura.ts")], outfile: path.join(root, "functions/aura/[[path]].js"),
   bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "info",
 });
+await build({   // under construction switch (see cloudflare/underConstruction.ts)
+  entryPoints: [path.join(root, "cloudflare/underConstruction.ts")], outfile: path.join(root, "functions/_middleware.js"),
+  bundle: true, format: "esm", platform: "browser", target: "es2022", logLevel: "info",
+});
 console.log("cf-build: site in artifacts/my-engineering-project/dist/public, API in functions/api/[[path]].js");
