@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>selectNsolve™</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <header>
+    <img src="assets/icon-32.png" alt="" width="24" height="24" />
+    <div class="title">selectNsolve™</div>
+    <span id="plan-badge" class="badge">Basic</span>
+  </header>
+  <div id="account" class="account">
+    <span id="account-text">Not signed in</span>
+    <button id="sign-in" class="link">Sign in</button>
+    <button id="sign-out" class="link" hidden>Sign out</button>
+  </div>
+
+  <section>
+    <h2>Solver</h2>
+    <p class="hint" id="solver-hint">Select your math text, then choose Solve.</p>
+    <div id="range-row" hidden>
+      <label for="range-spec">Ranges or names (optional)</label>
+      <input id="range-spec" type="text" placeholder="Selection, or e.g. Inputs, B2:B9, D2:D5" />
+    </div>
+    <div class="buttons">
+      <button id="solve" class="primary">Solve</button>
+      <button id="reset" hidden>Reset</button>
+    </div>
+    <div id="result" class="result" hidden></div>
+  </section>
+
+  <section>
+    <h2>Special Characters</h2>
+    <div class="modes" role="radiogroup" aria-label="Insert mode">
+      <label><input type="radio" name="mode" value="end" checked /> End</label>
+      <label><input type="radio" name="mode" value="start" /> Start</label>
+      <label><input type="radio" name="mode" value="replace" /> Replace</label>
+    </div>
+    <div class="grid" id="chars-menu"></div>
+    <h3>Superscripts</h3>
+    <div class="grid" id="chars-super"></div>
+    <h3>Subscripts</h3>
+    <div class="grid" id="chars-sub"></div>
+    <h3>Operators</h3>
+    <div class="grid" id="chars-ops"></div>
+    <p class="status" id="chars-status"></p>
+  </section>
+
+  <section id="classroom" hidden>
+    <h2>Classroom library</h2>
+    <select id="library" aria-label="Library"></select>
+    <ul id="items" class="items"></ul>
+    <div id="publish" hidden>
+      <label for="publish-title">Share the selected math text as</label>
+      <input id="publish-title" type="text" placeholder="Title, e.g. Pump power" />
+      <button id="publish-btn">Share with my class</button>
+    </div>
+    <p class="status" id="library-status"></p>
+    <p><a id="dashboard" target="_blank" rel="noopener">Seats and rosters</a></p>
+  </section>
+
+  <section id="upgrade" class="upgrade" hidden>
+    <p>Pro solves systems of up to 30 unknowns, several ranges and named ranges at once, ≤ / ≥ constraint rows, and Reset.
+      Classroom adds shared equation libraries for your class.</p>
+    <a id="pricing" target="_blank" rel="noopener">See plans</a>
+  </section>
+
+  <details>
+    <summary>How to write math text</summary>
+    <table class="syntax">
+      <tr><td><code>g = 9.81 m/s^2</code></td><td>Constant with a unit</td></tr>
+      <tr><td><code>F = m*g</code></td><td>Derived; shows → value</td></tr>
+      <tr><td><code>m = 5 kg &gt; 0 &lt; 100</code></td><td>Unknown, start value and domain</td></tr>
+      <tr><td><code>F = 120 | 0.9</code></td><td>Equation and precision (0 to 1)</td></tr>
+      <tr><td><code>F =</code></td><td>Value goes in the cell to the right</td></tr>
+      <tr><td><code>m = 5 kg ≥ 0 ≤ 100</code></td><td>Domain with ≥ and ≤</td></tr>
+      <tr><td><code>a + b ≤ 10</code></td><td>Constraint row (Pro)</td></tr>
+    </table>
+    <p class="hint">Every Excel function works, for example <code>SQRT(x)</code> or <code>PI()</code>. Cell references such as <code>B5</code> point at your sheet; named ranges work too.
+      Run Solve again to tighten the answer: each run adds a 9 to the precision.</p>
+    <p class="hint"><a href="https://myengineeringproject.com/study-guides" target="_blank" rel="noopener">Study guides</a> ·
+      <a href="mailto:support@myengineeringproject.com">support@myengineeringproject.com</a></p>
+  </details>
+
+  <div id="dev" class="dev" hidden>
+    <label for="dev-plan">Development plan</label>
+    <select id="dev-plan">
+      <option value="">From sign-in</option>
+      <option value="basic">Basic</option>
+      <option value="pro">Pro</option>
+      <option value="classroom">Classroom</option>
+    </select>
+  </div>
+
+  <footer>© 2023–2026 My Engineering Project LLC</footer>
+  <script src="taskpane.js"></script>
+</body>
+</html>
