@@ -7,7 +7,7 @@
  *
  * Flipping the KV key takes effect within about a minute, with no code change or redeploy.
  * While ON, page requests get a 503 "under construction" page, except the paths in KEEP_OPEN.
- * Files (JS, CSS, images, robots.txt), /api/* and /aura/* always pass through.
+ * Files (JS, CSS, images, robots.txt), /api/*, /aura/* and /excel-addin/* always pass through.
  * Branch preview hosts (*.myengineeringproject.pages.dev) always show the real site.
  */
 
@@ -18,7 +18,7 @@ type Env = {
 type Ctx = { request: Request; env: Env; next: () => Promise<Response> };
 
 const KEEP_OPEN = new Set(["/privacy-policy", "/terms-of-service", "/support", "/guide"]);
-const PASS_PREFIXES = ["/api/", "/aura/", "/assets/", "/images/"];
+const PASS_PREFIXES = ["/api/", "/aura/", "/assets/", "/images/", "/excel-addin/"];
 const CACHE_MS = 30_000;
 let cached: { on: boolean; at: number } | null = null;
 
